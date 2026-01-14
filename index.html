@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>L'Espia</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#111827">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* =========================================
+           ESTILS PRINCIPALS (Disseny Premium)
+           ========================================= */
+
+        :root {
+            --bg-app: #0f172a;       
+            --bg-card: #1e293b;      
+            --text-main: #f8fafc;    
+            --text-muted: #94a3b8;   
+            --accent: #6366f1;       
+            --accent-hover: #4f46e5; 
+            --danger: #ef4444;       
+            --success: #10b981;      
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .hidden { display: none !important; }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: 90vh; /* Evitar que surti de la pantalla */
+        }
+
+        /* Scroll per a contingut llarg (noms) */
+        .scrollable-content {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 5px; /* Espai per la barra */
+        }
+
+        /* Estilitzar inputs de text */
+        .name-input {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .name-input:focus { border-color: var(--accent); }
+
+        h1.title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-align: center;
+            margin: 0;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        h2 { font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--text-main); }
+        p.subtitle { color: var(--text-muted); text-align: center; margin-top: 5px; margin-bottom: 20px; }
+
+        .control-group {
+            background: rgba(0,0,0,0.2);
+            padding: 16px;
+            border-radius: 16px;
+        }
+        
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-top: -9px;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+            border: 2px solid #fff;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 18px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            text-align: center;
+        }
+        .btn:active { transform: scale(0.96); }
+        
+        .btn-primary { background: var(--accent); color: white; box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4); }
+        .btn-danger { background: var(--danger); color: white; box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.4); }
+        .btn-outline { background: transparent; border: 2px solid var(--text-muted); color: var(--text-muted); }
+        .btn-outline:hover { border-color: var(--text-main); color: var(--text-main); }
+
+        .timer-container {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .timer-text {
+            font-size: 4.5rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            z-index: 10;
+        }
+        .timer-svg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            transform: rotate(-90deg);
+        }
+        .timer-circle-bg { stroke: #334155; stroke-width: 10; fill: none; }
+        .timer-circle-fg { 
+            stroke: var(--accent); 
+            stroke-width: 10; 
+            fill: none; 
+            stroke-linecap: round; 
+            stroke-dasharray: 753;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 1s linear, stroke 0.3s;
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+        .player-btn {
+            background: #334155;
+            padding: 15px;
+            border-radius: 12px;
+            color: white;
+            border: none;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .player-btn:active { background: var(--accent); }
+
+        #view-result {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <div id="view-setup" class="card fade-in">
+        <div style="flex-shrink: 0;">
+            <h1 class="title">L'ESPIA</h1>
+            <p class="subtitle">Configura la partida</p>
+        </div>
+
+        <div class="scrollable-content" style="flex-grow: 1; display: flex; flex-direction: column; gap: 15px;">
+            <div class="control-group">
+                <div class="control-label">
+                    <span>👥 Jugadors</span>
+                    <span id="label-players" style="color: var(--accent);">4</span>
+                </div>
+                <input type="range" id="input-players" min="3" max="12" value="4">
+            </div>
+            
+            <div class="control-group">
+                <div class="control-label">
+                    <span>📝 Noms (Opcional)</span>
+                </div>
+                <div id="names-container">
+                    </div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>🕵️ Espies</span>
+                    <span id="label-spies" style="color: var(--danger);">1</span>
+                </div>
+                <input type="range" id="input-spies" min="1" max="3" value="1">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>⏳ Minuts</span>
+                    <span id="label-time" style="color: var(--success);">5</span>
+                </div>
+                <input type="range" id="input-time" min="1" max="10" value="5">
+            </div>
+        </div>
+
+        <button id="btn-start" class="btn btn-primary" style="flex-shrink: 0; margin-top: 10px;">JUGAR ARA</button>
+    </div>
+
+    <div id="view-pass" class="hidden" style="text-align: center;">
+        <div style="font-size: 5rem; margin-bottom: 20px;">🤫</div>
+        <h2 style="color: var(--text-muted); font-weight: 500;">Passa el mòbil a</h2>
+        <h1 style="font-size: 3rem; margin: 10px 0; color: var(--accent); line-height: 1.2;">
+            <span id="pass-player-name">Jugador 1</span>
+        </h1>
+        <button id="btn-reveal" class="btn btn-outline" style="margin-top: 30px;">👆 Veure el meu Rol</button>
+    </div>
+
+    <div id="view-role" class="card hidden" style="text-align: center; justify-content: center; min-height: 50vh;">
+        <div style="width: 100%; height: 4px; background: linear-gradient(to right, #6366f1, #ec4899); border-radius: 2px;"></div>
+        <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; color: var(--text-muted);">La teva Identitat</p>
+        
+        <div id="role-content" style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px;">
+            </div>
+
+        <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; font-size: 0.8rem; color: var(--text-muted);">
+            ⚠️ Memoritza-ho. No podràs tornar a veure-ho.
+        </div>
+        <button id="btn-hide" class="btn btn-primary">Amagar</button>
+    </div>
+
+    <div id="view-game" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 90%;">
+        
+        <div class="timer-container">
+            <svg class="timer-svg">
+                <circle class="timer-circle-bg" cx="130" cy="130" r="120"></circle>
+                <circle id="timer-ring" class="timer-circle-fg" cx="130" cy="130" r="120"></circle>
+            </svg>
+            <div id="timer-display" class="timer-text">05:00</div>
+        </div>
+
+        <div style="text-align: center; background: var(--bg-card); padding: 20px; border-radius: 20px; width: 100%;">
+            <p style="text-transform: uppercase; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px;">Comença preguntant</p>
+            <p id="first-player" style="font-size: 2rem; font-weight: 800; color: var(--accent);">Jugador 1</p>
+        </div>
+
+        <div style="width: 100%; display: flex; flex-direction: column; gap: 15px;">
+            <button id="btn-vote-start" class="btn btn-danger">🚨 ACUSAR / VOTAR</button>
+            <button id="btn-reset" class="btn btn-outline" style="border: none; font-size: 0.9rem;">Sortir de la partida</button>
+        </div>
+    </div>
+
+    <div id="view-voting" class="card hidden" style="height: 100%; padding-top: 40px;">
+        <h2 style="text-align: center; margin-bottom: 5px;">VOTACIÓ</h2>
+        <p class="subtitle">Toca el jugador per eliminar-lo</p>
+        
+        <div id="players-grid" class="players-grid">
+            </div>
+
+        <button id="btn-cancel-vote" class="btn btn-outline" style="margin-top: auto;">Cancel·lar</button>
+    </div>
+
+</div>
+
+<div id="view-result" class="hidden">
+    <div class="card" style="width: 100%; max-width: 350px; text-align: center;">
+        <div id="result-icon" style="font-size: 5rem; margin-bottom: 10px;">💀</div>
+        <h2 id="result-title">Eliminat</h2>
+        <div id="result-desc" style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 12px; margin: 15px 0; font-size: 1.2rem;"></div>
+        
+        <div id="game-over-section" class="hidden">
+            <h3 id="winner-text" style="font-size: 2rem; font-weight: 900; margin: 20px 0; line-height: 1.1;"></h3>
+            <button onclick="resetGame()" class="btn btn-primary">Nova Partida</button>
+        </div>
+
+        <div id="continue-section">
+            <button id="btn-continue-game" class="btn btn-outline">Continuar Partida</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* ================= LÒGICA DEL JOC ================= */
+
+    const views = {
+        setup: document.getElementById('view-setup'),
+        pass: document.getElementById('view-pass'),
+        role: document.getElementById('view-role'),
+        game: document.getElementById('view-game'),
+        voting: document.getElementById('view-voting'),
+        result: document.getElementById('view-result')
+    };
+
+    const inputs = {
+        players: document.getElementById('input-players'),
+        spies: document.getElementById('input-spies'),
+        time: document.getElementById('input-time'),
+        namesContainer: document.getElementById('names-container')
+    };
+    
+    // Llocs traduïts
+    const LOCATIONS = ["Platja", "Cinema", "Hotel", "Tren", "Avió", "Casino", "Banc", "Spa", "Circ", "Hospital", "Universitat", "Zoològic", "Estadi", "Comissaria", "Supermercat", "Vaixell Pirata", "Base Militar"];
+    
+    let state = {
+        playerNames: [], // Noms reals
+        roles: [],       // 'Civil' o 'Espia'
+        alive: [],       // true o false
+        totalPlayers: 4,
+        totalSpies: 1,
+        timeMinutes: 5,
+        secondsLeft: 0,
+        timerInterval: null,
+        currentPlayerIndex: 0,
+        currentLocation: ""
+    };
+
+    function init() {
+        // Generar inputs de noms inicials
+        renderNameInputs(4);
+
+        inputs.players.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            document.getElementById('label-players').innerText = val;
+            
+            // Renderitzar inputs de noms (guardant els que ja estaven escrits si es pot)
+            renderNameInputs(val);
+
+            const maxSpies = Math.floor(val / 2);
+            inputs.spies.max = maxSpies;
+            if(parseInt(inputs.spies.value) > maxSpies) {
+                inputs.spies.value = maxSpies;
+                document.getElementById('label-spies').innerText = maxSpies;
+            }
+        });
+
+        inputs.spies.addEventListener('input', (e) => document.getElementById('label-spies').innerText = e.target.value);
+        inputs.time.addEventListener('input', (e) => document.getElementById('label-time').innerText = e.target.value);
+
+        document.getElementById('btn-start').onclick = setupGame;
+        document.getElementById('btn-reveal').onclick = showRole;
+        document.getElementById('btn-hide').onclick = hideRole;
+        document.getElementById('btn-vote-start').onclick = startVoting;
+        document.getElementById('btn-cancel-vote').onclick = cancelVoting;
+        document.getElementById('btn-reset').onclick = resetGame;
+        document.getElementById('btn-continue-game').onclick = resumeGame;
+    }
+
+    function renderNameInputs(count) {
+        // Guardem noms actuals
+        const currentInputs = inputs.namesContainer.querySelectorAll('input');
+        let currentNames = [];
+        currentInputs.forEach(input => currentNames.push(input.value));
+
+        inputs.namesContainer.innerHTML = '';
+
+        for (let i = 0; i < count; i++) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'name-input';
+            input.placeholder = `Nom Jugador ${i + 1}`;
+            // Restaurar valor si existia
+            if (i < currentNames.length) {
+                input.value = currentNames[i];
+            }
+            inputs.namesContainer.appendChild(input);
+        }
+    }
+
+    function switchView(viewName) {
+        if (viewName === 'result') {
+            views.result.classList.remove('hidden');
+            return;
+        }
+        ['setup', 'pass', 'role', 'game', 'voting'].forEach(v => views[v].classList.add('hidden'));
+        views.result.classList.add('hidden');
+        if(views[viewName]) views[viewName].classList.remove('hidden');
+    }
+
+    function setupGame() {
+        state.totalPlayers = parseInt(inputs.players.value);
+        state.totalSpies = parseInt(inputs.spies.value);
+        state.timeMinutes = parseInt(inputs.time.value);
+        state.currentLocation = LOCATIONS[Math.floor(Math.random() * LOCATIONS.length)];
+        
+        // Recollir noms
+        state.playerNames = [];
+        const nameInputs = inputs.namesContainer.querySelectorAll('input');
+        nameInputs.forEach((input, index) => {
+            const name = input.value.trim() || `Jugador ${index + 1}`;
+            state.playerNames.push(name);
+        });
+
+        state.roles = Array(state.totalPlayers).fill('Civil');
+        let assigned = 0;
+        while(assigned < state.totalSpies) {
+            let idx = Math.floor(Math.random() * state.totalPlayers);
+            if(state.roles[idx] === 'Civil') {
+                state.roles[idx] = 'Espia';
+                assigned++;
+            }
+        }
+        state.alive = Array(state.totalPlayers).fill(true);
+        state.currentPlayerIndex = 0;
+
+        updatePassScreen();
+        switchView('pass');
+    }
+
+    function updatePassScreen() {
+        // Mostrar el nom personalitzat
+        document.getElementById('pass-player-name').innerText = state.playerNames[state.currentPlayerIndex];
+    }
+
+    function showRole() {
+        const role = state.roles[state.currentPlayerIndex];
+        const content = document.getElementById('role-content');
+        const btnHide = document.getElementById('btn-hide');
+
+        if (role === 'Espia') {
+            content.innerHTML = `
+                <div style="font-size: 5rem;">🕵️‍♂️</div>
+                <h2 style="color: var(--danger); font-size: 2rem; font-weight: 900;">ETS L'ESPIA</h2>
+                <p style="color: var(--text-muted);">No saps on sou. Infiltra't.</p>
+            `;
+        } else {
+            content.innerHTML = `
+                <div style="font-size: 5rem;">📍</div>
+                <p style="color: var(--text-muted); text-transform: uppercase;">La ubicació és</p>
+                <h2 style="color: var(--accent); font-size: 2.5rem; font-weight: 900; border: 2px dashed rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 12px;">${state.currentLocation}</h2>
+            `;
+        }
+
+        if (state.currentPlayerIndex >= state.totalPlayers - 1) {
+            btnHide.innerText = "Començar el Joc! 🚀";
+            btnHide.style.background = "var(--success)";
+        } else {
+            btnHide.innerText = "Amagar i Passar 🔄";
+            btnHide.style.background = "var(--accent)";
+        }
+
+        switchView('role');
+    }
+
+    function hideRole() {
+        state.currentPlayerIndex++;
+        if (state.currentPlayerIndex < state.totalPlayers) {
+            updatePassScreen();
+            switchView('pass');
+        } else {
+            startGameTimer();
+        }
+    }
+
+    function startGameTimer() {
+        switchView('game');
+        
+        // Triar primer jugador
+        const randomIndex = Math.floor(Math.random() * state.totalPlayers);
+        document.getElementById('first-player').innerText = state.playerNames[randomIndex];
+
+        state.secondsLeft = state.timeMinutes * 60;
+        updateTimerVisuals();
+
+        if (state.timerInterval) clearInterval(state.timerInterval);
+        state.timerInterval = setInterval(() => {
+            state.secondsLeft--;
+            updateTimerVisuals();
+            if (state.secondsLeft <= 0) {
+                clearInterval(state.timerInterval);
+                if(navigator.vibrate) navigator.vibrate([500, 200, 500]);
+                alert("Temps Esgotat! A votar.");
+                startVoting();
+            }
+        }, 1000);
+    }
+
+    function updateTimerVisuals() {
+        const m = Math.floor(state.secondsLeft / 60).toString().padStart(2, '0');
+        const s = (state.secondsLeft % 60).toString().padStart(2, '0');
+        const display = document.getElementById('timer-display');
+        const ring = document.getElementById('timer-ring');
+        
+        display.innerText = `${m}:${s}`;
+        
+        const totalTime = state.timeMinutes * 60;
+        const offset = 753 - ((state.secondsLeft / totalTime) * 753);
+        ring.style.strokeDashoffset = offset;
+
+        if (state.secondsLeft < 30) {
+            ring.style.stroke = "var(--danger)";
+            display.style.color = "var(--danger)";
+        } else {
+            ring.style.stroke = "var(--accent)";
+            display.style.color = "var(--text-main)";
+        }
+    }
+
+    function startVoting() {
+        if(state.timerInterval) clearInterval(state.timerInterval);
+        
+        const grid = document.getElementById('players-grid');
+        grid.innerHTML = ''; 
+
+        state.playerNames.forEach((name, idx) => {
+            if (state.alive[idx]) {
+                const btn = document.createElement('button');
+                btn.className = "player-btn";
+                btn.innerHTML = `<span style="font-size: 1.5rem;">👤</span> ${name}`;
+                btn.onclick = () => handleVote(idx);
+                grid.appendChild(btn);
+            }
+        });
+
+        switchView('voting');
+    }
+
+    function cancelVoting() {
+        switchView('game');
+        if (state.secondsLeft > 0) {
+            state.timerInterval = setInterval(() => {
+                state.secondsLeft--;
+                updateTimerVisuals();
+                if (state.secondsLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    startVoting();
+                }
+            }, 1000);
+        }
+    }
+
+    function handleVote(idx) {
+        state.alive[idx] = false;
+        const role = state.roles[idx];
+        const isSpy = (role === 'Espia');
+        const name = state.playerNames[idx];
+
+        document.getElementById('result-title').innerText = `${name} Eliminat`;
+        const desc = document.getElementById('result-desc');
+        
+        if(isSpy) {
+            document.getElementById('result-icon').innerText = "🎉";
+            desc.innerHTML = `Era un <b style="color: var(--danger)">ESPIA</b>!`;
+        } else {
+            document.getElementById('result-icon').innerText = "🤦‍♂️";
+            desc.innerHTML = `Era un <b style="color: var(--accent)">CIVIL</b> innocent...`;
+        }
+
+        checkWinCondition();
+        switchView('result');
+    }
+
+    function checkWinCondition() {
+        let spiesAlive = 0;
+        let civiliansAlive = 0;
+        
+        state.roles.forEach((role, i) => {
+            if (state.alive[i]) {
+                if (role === 'Espia') spiesAlive++;
+                else civiliansAlive++;
+            }
+        });
+
+        const gameOverSec = document.getElementById('game-over-section');
+        const continueSec = document.getElementById('continue-section');
+        const winnerText = document.getElementById('winner-text');
+
+        let winner = null;
+
+        if (spiesAlive === 0) {
+            winner = "CIVILS";
+        } else if (spiesAlive >= civiliansAlive) {
+             winner = "ESPIES"; 
+        }
+
+        if (winner) {
+            gameOverSec.classList.remove('hidden');
+            continueSec.classList.add('hidden');
+            winnerText.innerText = `VICTÒRIA DELS ${winner}!`;
+            winnerText.style.color = (winner === "CIVILS") ? "var(--accent)" : "var(--danger)";
+        } else {
+            gameOverSec.classList.add('hidden');
+            continueSec.classList.remove('hidden');
+        }
+    }
+
+    function resumeGame() {
+        switchView('game');
+        if (state.secondsLeft > 0) {
+            state.timerInterval = setInterval(() => {
+                state.secondsLeft--;
+                updateTimerVisuals();
+                if (state.secondsLeft <= 0) clearInterval(state.timerInterval);
+            }, 1000);
+        }
+    }
+
+    function resetGame() {
+        if(state.timerInterval) clearInterval(state.timerInterval);
+        switchView('setup');
+    }
+
+    init();
+
+</script>
+</body>
+</html>
