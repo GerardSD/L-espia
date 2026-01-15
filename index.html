@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>L'Espia</title>
     
+    <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#111827">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1087/1087815.png">
     
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -17,14 +19,14 @@
            ========================================= */
 
         :root {
-            --bg-app: #0f172a;       
-            --bg-card: #1e293b;      
-            --text-main: #f8fafc;    
-            --text-muted: #94a3b8;   
-            --accent: #6366f1;       
+            --bg-app: #0f172a;        
+            --bg-card: #1e293b;       
+            --text-main: #f8fafc;     
+            --text-muted: #94a3b8;    
+            --accent: #6366f1;        
             --accent-hover: #4f46e5; 
-            --danger: #ef4444;       
-            --success: #10b981;      
+            --danger: #ef4444;        
+            --success: #10b981;       
         }
 
         * { box-sizing: border-box; }
@@ -43,6 +45,9 @@
             align-items: center;
             -webkit-user-select: none;
             user-select: none;
+            /* Protecció per al Notch de l'iPhone */
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
         }
 
         .hidden { display: none !important; }
@@ -67,17 +72,15 @@
             display: flex;
             flex-direction: column;
             gap: 20px;
-            max-height: 90vh; /* Evitar que surti de la pantalla */
+            max-height: 90vh; 
         }
 
-        /* Scroll per a contingut llarg (noms) */
         .scrollable-content {
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
-            padding-right: 5px; /* Espai per la barra */
+            padding-right: 5px; 
         }
 
-        /* Estilitzar inputs de text */
         .name-input {
             width: 100%;
             background: rgba(0,0,0,0.3);
@@ -247,7 +250,7 @@
                     <span>📝 Noms (Opcional)</span>
                 </div>
                 <div id="names-container">
-                    </div>
+                </div>
             </div>
 
             <div class="control-group">
@@ -284,7 +287,7 @@
         <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; color: var(--text-muted);">La teva Identitat</p>
         
         <div id="role-content" style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px;">
-            </div>
+        </div>
 
         <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; font-size: 0.8rem; color: var(--text-muted);">
             ⚠️ Memoritza-ho. No podràs tornar a veure-ho.
@@ -318,7 +321,7 @@
         <p class="subtitle">Toca el jugador per eliminar-lo</p>
         
         <div id="players-grid" class="players-grid">
-            </div>
+        </div>
 
         <button id="btn-cancel-vote" class="btn btn-outline" style="margin-top: auto;">Cancel·lar</button>
     </div>
@@ -343,7 +346,7 @@
 </div>
 
 <script>
-    /* ================= LÒGICA DEL JOC ================= */
+    /* ================= LÒGICA DEL JOC: Categories Automàtiques ================= */
 
     const views = {
         setup: document.getElementById('view-setup'),
@@ -361,33 +364,38 @@
         namesContainer: document.getElementById('names-container')
     };
     
-    // Llocs traduïts
-    const LOCATIONS = ["Platja", "Cinema", "Hotel", "Tren", "Avió", "Casino", "Banc", "Spa", "Circ", "Hospital", "Universitat", "Zoològic", "Estadi", "Comissaria", "Supermercat", "Vaixell Pirata", "Base Militar"];
+    // --- BASE DE DADES (El joc triarà una d'aquestes llistes automàticament) ---
+    const WORD_SETS = {
+        "Ubicacions 🌍": ["Platja", "Cinema", "Hotel", "Tren", "Avió", "Casino", "Banc", "Spa", "Circ", "Hospital", "Universitat", "Zoològic", "Estadi", "Comissaria", "Supermercat", "Base Militar", "Submarí", "Estació Espacial", "Restaurant"],
+        "Animals 🦁": ["Lleó", "Elefant", "Tauró", "Àguila", "Gat", "Gos", "Pingüí", "Girafa", "Balena", "Formiga", "Mico", "Cavall", "Dofí", "Serp", "Ocell", "Tigre", "Mosquit", "Dinosaure"],
+        "Menjar 🍕": ["Pizza", "Sushi", "Paella", "Hamburguesa", "Gelat", "Poma", "Xocolata", "Ou Ferrat", "Amanida", "Espaguetis", "Tacos", "Formatge", "Sopa", "Pollastre", "Croissant", "Crispetes", "Pastís"],
+        "Objectes de Casa 🏠": ["Rellotge", "Ordinador", "Cadira", "Llibre", "Telèfon", "Sabata", "Ulleres", "Clau", "Forquilla", "Bombeta", "Mochilla", "Cullera", "Mirall", "Guitarra", "Comandament TV", "Raspall de dents"],
+        "Professions 👮‍♀️": ["Metge", "Professor", "Bomber", "Policia", "Astronauta", "Cuiner", "Cantant", "Futbolista", "Pintor", "Mecànic", "Jardiner", "Dentista", "Pilot", "Actor", "President", "Mag"],
+        "Personatges/Ficció 🎬": ["Harry Potter", "Darth Vader", "Superman", "Spiderman", "Mickey Mouse", "Batman", "Elsa (Frozen)", "Sherlock Holmes", "Tarzan", "Joker", "Barbie", "Mario Bros", "Pikachu"],
+        "Transport 🚗": ["Cotxe", "Bicicleta", "Moto", "Helicòpter", "Vaixell", "Patinet", "Metro", "Tractor", "Camió", "Paracaigudes", "Coet"]
+    };
     
     let state = {
-        playerNames: [], // Noms reals
-        roles: [],       // 'Civil' o 'Espia'
-        alive: [],       // true o false
+        playerNames: [], 
+        roles: [],       
+        alive: [],      
         totalPlayers: 4,
         totalSpies: 1,
         timeMinutes: 5,
         secondsLeft: 0,
         timerInterval: null,
         currentPlayerIndex: 0,
-        currentLocation: ""
+        currentWord: "",     // La paraula secreta actual
+        currentCategory: ""  // La categoria actual
     };
 
     function init() {
-        // Generar inputs de noms inicials
         renderNameInputs(4);
 
         inputs.players.addEventListener('input', (e) => {
             const val = parseInt(e.target.value);
             document.getElementById('label-players').innerText = val;
-            
-            // Renderitzar inputs de noms (guardant els que ja estaven escrits si es pot)
             renderNameInputs(val);
-
             const maxSpies = Math.floor(val / 2);
             inputs.spies.max = maxSpies;
             if(parseInt(inputs.spies.value) > maxSpies) {
@@ -409,7 +417,6 @@
     }
 
     function renderNameInputs(count) {
-        // Guardem noms actuals
         const currentInputs = inputs.namesContainer.querySelectorAll('input');
         let currentNames = [];
         currentInputs.forEach(input => currentNames.push(input.value));
@@ -421,10 +428,7 @@
             input.type = 'text';
             input.className = 'name-input';
             input.placeholder = `Nom Jugador ${i + 1}`;
-            // Restaurar valor si existia
-            if (i < currentNames.length) {
-                input.value = currentNames[i];
-            }
+            if (i < currentNames.length) input.value = currentNames[i];
             inputs.namesContainer.appendChild(input);
         }
     }
@@ -443,9 +447,20 @@
         state.totalPlayers = parseInt(inputs.players.value);
         state.totalSpies = parseInt(inputs.spies.value);
         state.timeMinutes = parseInt(inputs.time.value);
-        state.currentLocation = LOCATIONS[Math.floor(Math.random() * LOCATIONS.length)];
         
-        // Recollir noms
+        // --- SELECCIÓ AUTOMÀTICA ---
+        // 1. Obtenim totes les categories possibles
+        const categories = Object.keys(WORD_SETS);
+        // 2. Triem una categoria a l'atzar
+        const randomCat = categories[Math.floor(Math.random() * categories.length)];
+        // 3. Obtenim les paraules d'aquesta categoria
+        const wordsInCat = WORD_SETS[randomCat];
+        // 4. Triem una paraula a l'atzar
+        const randomWord = wordsInCat[Math.floor(Math.random() * wordsInCat.length)];
+        
+        state.currentCategory = randomCat;
+        state.currentWord = randomWord;
+        
         state.playerNames = [];
         const nameInputs = inputs.namesContainer.querySelectorAll('input');
         nameInputs.forEach((input, index) => {
@@ -470,7 +485,6 @@
     }
 
     function updatePassScreen() {
-        // Mostrar el nom personalitzat
         document.getElementById('pass-player-name').innerText = state.playerNames[state.currentPlayerIndex];
     }
 
@@ -483,13 +497,23 @@
             content.innerHTML = `
                 <div style="font-size: 5rem;">🕵️‍♂️</div>
                 <h2 style="color: var(--danger); font-size: 2rem; font-weight: 900;">ETS L'ESPIA</h2>
-                <p style="color: var(--text-muted);">No saps on sou. Infiltra't.</p>
+                <p style="color: var(--text-muted);">No saps la paraula secreta.</p>
+                <div style="margin-top:20px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                    <p style="margin:0; font-size:0.9rem;">EL TEU OBJECTIU:</p>
+                    <small>Escolta els altres i endevina la categoria o la paraula.</small>
+                </div>
             `;
         } else {
+            // Mostrem la categoria com a pista i la paraula secreta
             content.innerHTML = `
-                <div style="font-size: 5rem;">📍</div>
-                <p style="color: var(--text-muted); text-transform: uppercase;">La ubicació és</p>
-                <h2 style="color: var(--accent); font-size: 2.5rem; font-weight: 900; border: 2px dashed rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 12px;">${state.currentLocation}</h2>
+                <div style="font-size: 4rem;">🔒</div>
+                <p style="color: var(--text-muted); margin-bottom: 5px;">Categoria: <b style="color:white;">${state.currentCategory}</b></p>
+                <h2 style="color: var(--accent); font-size: 2.2rem; font-weight: 900; border: 2px dashed rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 12px; line-height: 1.1;">
+                    ${state.currentWord}
+                </h2>
+                <div style="margin-top:20px;">
+                    <small style="color: var(--text-muted);">Descriu-la sense ser massa evident!</small>
+                </div>
             `;
         }
 
@@ -516,8 +540,6 @@
 
     function startGameTimer() {
         switchView('game');
-        
-        // Triar primer jugador
         const randomIndex = Math.floor(Math.random() * state.totalPlayers);
         document.getElementById('first-player').innerText = state.playerNames[randomIndex];
 
@@ -560,7 +582,6 @@
 
     function startVoting() {
         if(state.timerInterval) clearInterval(state.timerInterval);
-        
         const grid = document.getElementById('players-grid');
         grid.innerHTML = ''; 
 
@@ -573,7 +594,6 @@
                 grid.appendChild(btn);
             }
         });
-
         switchView('voting');
     }
 
@@ -615,7 +635,6 @@
     function checkWinCondition() {
         let spiesAlive = 0;
         let civiliansAlive = 0;
-        
         state.roles.forEach((role, i) => {
             if (state.alive[i]) {
                 if (role === 'Espia') spiesAlive++;
@@ -626,14 +645,10 @@
         const gameOverSec = document.getElementById('game-over-section');
         const continueSec = document.getElementById('continue-section');
         const winnerText = document.getElementById('winner-text');
-
         let winner = null;
 
-        if (spiesAlive === 0) {
-            winner = "CIVILS";
-        } else if (spiesAlive >= civiliansAlive) {
-             winner = "ESPIES"; 
-        }
+        if (spiesAlive === 0) winner = "CIVILS";
+        else if (spiesAlive >= civiliansAlive) winner = "ESPIES"; 
 
         if (winner) {
             gameOverSec.classList.remove('hidden');
@@ -662,8 +677,16 @@
         switchView('setup');
     }
 
-    init();
+    // Activar Service Worker per PWA
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('SW registrado'))
+                .catch(err => console.log('SW error', err));
+        });
+    }
 
+    init();
 </script>
 </body>
 </html>
